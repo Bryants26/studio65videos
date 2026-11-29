@@ -52,12 +52,13 @@ a { color: var(--accent-dark); }
 .hero h1 { font-size: 48px; line-height: 1.1; margin: 12px 0 18px; letter-spacing: -0.03em; }
 .hero p.lead { font-size: 19px; color: var(--muted); margin: 0 0 28px; }
 .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.video-wrap { width: 100%; }
 .video-box {
-  background: var(--ink); border-radius: var(--radius); overflow: hidden; aspect-ratio: 9 / 16;
-  max-height: 520px; margin: 0 auto; width: 100%; max-width: 300px;
-  display: flex; align-items: center; justify-content: center; color: #9aa0ab; text-align: center; font-size: 14px;
+  background: var(--ink); border-radius: var(--radius); overflow: hidden; aspect-ratio: 17 / 11;
+  width: 100%; box-shadow: 0 12px 32px rgba(20, 22, 26, 0.18);
 }
 .video-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-note { font-size: 13px; color: var(--muted); margin: 10px 0 0; text-align: center; }
 
 /* Sections */
 section { padding: 72px 0; }
