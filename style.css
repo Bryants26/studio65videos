@@ -75,6 +75,10 @@ h2 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 12px; }
 .step h3 { margin: 0 0 6px; font-size: 19px; }
 .step p { margin: 0; color: var(--muted); font-size: 16px; }
 
+/* Meet the spokesperson */
+.meet { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: center; }
+.meet .section-lead { margin-bottom: 28px; }
+
 /* Pricing */
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .plan { border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; background: #fff; }
@@ -118,7 +122,7 @@ h2 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 12px; }
 /* Mobile */
 @media (max-width: 860px) {
   .hero { padding: 48px 0; }
-  .hero .wrap, .steps, .plans { grid-template-columns: 1fr; }
+  .hero .wrap, .steps, .plans, .meet { grid-template-columns: 1fr; }
   .hero h1 { font-size: 36px; }
   .nav a:not(.btn) { display: none; }
   section { padding: 56px 0; }
