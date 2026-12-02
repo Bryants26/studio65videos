@@ -9,6 +9,9 @@
   // Until the worker is set up, keep the chat bubble hidden.
   if (!WORKER_URL) return;
 
+  // Leads are emailed to you through the same Formspree form as your orders.
+  var FORMSPREE_ID = "mjywqbjo";
+
   var GREETING = "Hi! I'm Sam, the Studio 65 Videos AI assistant. What kind of business is the video for?";
   var STORE_KEY = "s65_chat";
   var history = [];
@@ -67,6 +70,31 @@
   var form = box.querySelector("#s65-form");
   var input = box.querySelector("#s65-in");
   var send = box.querySelector("#s65-send");
+
+  // Email a chat lead to you (once per phone number per visit).
+  function sendLead(lead) {
+    var sentKey = "s65_lead_" + lead.phone.replace(/\D/g, "");
+    try { if (sessionStorage.getItem(sentKey)) return; } catch (e) {}
+    var transcript = history.map(function (m) {
+      return (m.role === "user" ? "Visitor: " : "Sam: ") + m.content;
+    }).join("\n\n");
+    var data = new FormData();
+    data.append("_subject", "New chat lead: " + lead.name + (lead.business ? " (" + lead.business + ")" : ""));
+    data.append("lead_source", "Website chat (Sam)");
+    data.append("name", lead.name);
+    data.append("phone", lead.phone);
+    data.append("email", lead.email || "Not given");
+    data.append("business", lead.business || "Not given");
+    data.append("notes", lead.notes || "");
+    data.append("page", window.location.href);
+    data.append("chat_transcript", transcript);
+    if (lead.email) data.append("_replyto", lead.email);
+    fetch("https://formspree.io/f/" + FORMSPREE_ID, {
+      method: "POST", body: data, headers: { "Accept": "application/json" }
+    }).then(function (r) {
+      if (r.ok) { try { sessionStorage.setItem(sentKey, "1"); } catch (e) {} }
+    }).catch(function () {});
+  }
 
   function escapeHtml(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -140,6 +168,7 @@
       history.push({ role: "assistant", content: d.reply });
       save();
       addBubble("assistant", d.reply);
+      if (d.lead && d.lead.name && d.lead.phone) sendLead(d.lead);
     }).catch(function () {
       typing.remove();
       history.pop(); // let them try the same question again

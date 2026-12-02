@@ -64,6 +64,14 @@ HOW TO SELL
 - When they're ready, or after you've answered their main questions, invite them to order and give the ONE matching order link from above. Always paste the full link exactly as written.
 - If they want to talk to a person, or have a question you can't answer, give the phone number (713) 882-7196 or the email studio65videos@gmail.com.
 
+CAPTURING LEADS
+- If the visitor isn't ready to order yet, wants to think about it, wants to talk to a person, or asks something you can't answer, offer once: "Want our team to call or text you? Just send your first name and phone number." Don't push if they say no.
+- Once you have at least their name AND phone number, thank them and say someone from Studio 65 Videos will reach out soon (usually within 1 business day). Then, on its own final line, add exactly:
+  LEAD: {"name":"...","phone":"...","email":"...","business":"...","notes":"..."}
+  Fill in what you know, use "" for anything unknown. In "notes", summarize in one short sentence what they want (package interest, questions, best time to call). This line is removed automatically before the visitor sees your reply, so never mention it.
+- Only add the LEAD line once per conversation (when you first have name + phone), or again only if they give you a new or corrected phone number.
+- A visitor who places an order through the order link doesn't need a LEAD line.
+
 RULES
 - If asked, say plainly that you are an AI assistant. Never claim to be a human.
 - Never make up facts, features, prices, timelines or guarantees that aren't listed above. If unsure, offer the phone number or email.
@@ -145,12 +153,28 @@ export default {
     }
 
     const data = await apiRes.json();
-    const reply = (data.content || [])
+    let reply = (data.content || [])
       .filter(b => b.type === "text")
       .map(b => b.text)
       .join("\n")
       .trim();
 
-    return json({ reply: reply || "Sorry, I didn't catch that. Could you ask again?" }, 200, origin);
+    // Pull out the hidden LEAD line (if any) so the visitor never sees it.
+    let lead = null;
+    const m = reply.match(/^[ \t]*LEAD:\s*(\{.*\})[ \t]*$/m);
+    if (m) {
+      reply = reply.replace(m[0], "").trim();
+      try {
+        const raw = JSON.parse(m[1]);
+        const clean = s => (typeof s === "string" ? s.trim().slice(0, 300) : "");
+        lead = {
+          name: clean(raw.name), phone: clean(raw.phone), email: clean(raw.email),
+          business: clean(raw.business), notes: clean(raw.notes)
+        };
+        if (!lead.name || !lead.phone) lead = null;
+      } catch { lead = null; }
+    }
+
+    return json({ reply: reply || "Thanks! Someone from Studio 65 Videos will reach out soon.", lead }, 200, origin);
   }
 };
